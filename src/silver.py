@@ -84,7 +84,10 @@ def run():
     # câmbio: boletim de fechamento de cada dia consultado
     cambio = {}
     for k in lake.list_keys(f"raw/bcb_ptax/{base}/"):
-        for c in lake.get_json(k)["consultas"]:
+        raw = lake.get_json(k)
+        dia_k = k.split("data=")[1].split("/")[0]
+        # aceita o formato original do Banco Central e o envelope usado em 04/12/2026
+        for c in (raw["consultas"] if "consultas" in raw else [{"dataCotacao": dia_k, "resposta": raw}]):
             for v in c["resposta"].get("value", []):
                 if v.get("tipoBoletim", "").startswith("Fechamento"):
                     row = valida(CambioDiario, "cambio_diario", data=c["dataCotacao"],

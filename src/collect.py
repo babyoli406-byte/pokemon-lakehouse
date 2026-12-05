@@ -17,11 +17,25 @@ OLINDA = ("https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/Cotacao
 SGS12 = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados?formato=json&dataInicial={a}&dataFinal={b}"
 
 
-def get(url, text=False):
-    time.sleep(0.15)  # >= 100 ms entre chamadas
-    r = requests.get(url, headers=H, timeout=60)
-    r.raise_for_status()
-    return r.text if text else r.json()
+RETRY_STATUS = {429, 500, 502, 503, 504}
+
+
+def get(url, text=False, tentativas=5, espera_base=2):
+    """GET com pausa de 150 ms e repetição com espera crescente (2, 4, 8, 16 s) em 429/5xx/timeout."""
+    for i in range(tentativas):
+        time.sleep(0.15)
+        try:
+            r = requests.get(url, headers=H, timeout=60)
+            if r.status_code in RETRY_STATUS:
+                raise requests.ConnectionError(f"HTTP {r.status_code}")
+            r.raise_for_status()
+            return r.text if text else r.json()
+        except (requests.ConnectionError, requests.Timeout) as e:
+            if i == tentativas - 1:
+                raise
+            espera = min(espera_base * 2 ** i, 120)
+            print(f"tentativa {i + 1} falhou ({e}); nova tentativa em {espera}s")
+            time.sleep(espera)
 
 
 def livres():
@@ -43,6 +57,12 @@ def ptax_do_dia(d: date):
     return {"data_coleta": d.isoformat(), "consultas": consultas}
 
 
+def listar():
+    for k in lake.list_keys("raw/"):
+        if f"group_id={C.GROUP_ID}/" in k:
+            print(k)
+
+
 def run():
     g = C.GROUP_ID
     assert g in C.COLECOES, "Defina GROUP_ID no .env com um groupId da tabela do projeto."
@@ -58,7 +78,7 @@ def run():
         novos.append(lake.write_once(k, get(f"{TCG}/tcgplayer/3/{g}/prices")))
     k = f"raw/bcb_ptax/{sufixo}/cotacao.json"
     if not lake.exists(k):
-        novos.append(lake.write_once(k, ptax_do_dia(d)))
+        novos.append(lake.write_once(k, get(OLINDA.format(d=d.strftime("%m-%d-%Y")))))
     k = f"raw/bcb_cdi/{sufixo}/cdi.json"
     if not lake.exists(k):
         a, b = (d - timedelta(days=14)).strftime("%d/%m/%Y"), d.strftime("%d/%m/%Y")
@@ -69,5 +89,6 @@ def run():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--livres", action="store_true")
+    ap.add_argument("--listar", action="store_true")
     a = ap.parse_args()
-    livres() if a.livres else run()
+    livres() if a.livres else listar() if a.listar else run()

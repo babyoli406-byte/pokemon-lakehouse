@@ -1,6 +1,6 @@
 # Cartas Pokémon como ativo de coleção
 Aluna: Ana Beatriz De Oliveira Pinto · RA 10775917 · MBA Mackenzie, Data Collection and Storage
-**Coleção escolhida:** <preencher: sigla, nome e groupId>
+**Coleção escolhida:** TEF, SV05: Temporal Forces, groupId 23381
 
 ## Fluxo
 TCGCSV + PTAX + CDI → `tcg/raw/` (imutável) → `tcg/silver/` (Parquet, Pydantic) → gold DuckDB (estrela) → Streamlit.

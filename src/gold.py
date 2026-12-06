@@ -40,7 +40,7 @@ left join (select data, any_value(taxa_dia) taxa_dia from silver_cdi group by da
 SQL_FATO = """
 create or replace table fato_preco_diario as
 select p.data, p.group_id, p.product_id, p.acabamento, p.market_price, p.low_price, p.mid_price, p.high_price,
-       c.cotacao_venda, c.data_ptax, p.market_price * c.cotacao_venda as market_price_brl
+       c.cotacao_venda, c.data_ptax, p.market_price * c.cotacao_venda as market_price_brl, p.chave_raw
 from (select * from silver_preco
       qualify row_number() over (partition by data, group_id, product_id, acabamento order by chave_raw) = 1) p
 left join fato_cambio_diario c on c.data = p.data;

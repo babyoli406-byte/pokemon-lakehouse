@@ -36,8 +36,8 @@ def indice(df, chave):
     return (m["v"] / m["v0"] * 100).rename("indice").reset_index()
 
 
-t1, t2, t3, t4, t5, t6 = st.tabs(["1 Altas e baixas", "2 Selado vs cartas", "3 Turma", "4 Concentração",
-                                   "5 Risco × retorno", "Desafio R$ 1.000"])
+t1, t2, t3, t4, t5, t6, t7 = st.tabs(["1 Altas e baixas", "2 Selado vs cartas", "3 Turma", "4 Concentração",
+                                       "5 Risco × retorno", "Desafio R$ 1.000", "Origem"])
 
 with t1:
     d = q("""
@@ -100,7 +100,7 @@ with t4:
     st.dataframe(pd.Series(n80, name="cartas que somam 80% do valor"), use_container_width=True)
 
 with t5:
-    d = q(f"""select f.data, f.group_id, c.sigla, p.nome, p.image_url, f.product_id || '|' || f.acabamento item,
+    d = q(f"""select f.data, c.sigla, p.nome, p.image_url, p.url, f.product_id || '|' || f.acabamento item,
                      f.{PX} v, f.market_price usd from fato_preco_diario f
               join dim_produto p on p.product_id=f.product_id join dim_colecao c on c.group_id=f.group_id
               where p.tipo_produto='carta' and (p.raridade is null or p.raridade <> 'Code Card')
@@ -108,12 +108,24 @@ with t5:
     primeiro = d[d["data"] == d["data"].min()].set_index("item")["usd"]
     d = d[d["item"].map(primeiro) > 5]
     d["ret_dia"] = d.groupby("item")["v"].pct_change()
-    r = d.groupby(["item", "sigla", "nome", "image_url"]).agg(
-        ret=("v", lambda s: s.iloc[-1] / s.iloc[0] - 1), vol=("ret_dia", "std")).reset_index().dropna()
-    st.plotly_chart(px.scatter(r, x="vol", y="ret", color="sigla", hover_name="nome"), use_container_width=True)
-    r["sharpe_like"] = r["ret"] / r["vol"].replace(0, float("nan"))
-    st.dataframe(r.nlargest(10, "sharpe_like")[["image_url", "sigla", "nome", "ret", "vol"]],
-                 column_config={"image_url": st.column_config.ImageColumn("carta")}, hide_index=True)
+    r = (d.groupby(["item", "sigla", "nome", "image_url", "url"])
+         .agg(ret=("v", lambda s: s.iloc[-1] / s.iloc[0] - 1), vol=("ret_dia", "std"))
+         .reset_index().dropna().reset_index(drop=True))
+    fig = px.scatter(r, x="vol", y="ret", hover_name="nome", hover_data=["sigla"])
+    ev = st.plotly_chart(fig, use_container_width=True, on_select="rerun", selection_mode="points", key="p5")
+    pts = ev.selection["points"] if ev and ev.selection else []
+    if pts:
+        row = r.iloc[pts[0]["point_index"]]
+        c1, c2 = st.columns([1, 3])
+        c1.image(row["image_url"], width=160)
+        c2.markdown(f"**{row['nome']}** ({row['sigla']}) · [página no TCGplayer]({row['url']})")
+        c2.write(f"Retorno no período: {row['ret']:.1%} · desvio-padrão diário: {row['vol']:.2%}")
+    else:
+        st.caption("Clique em um ponto do gráfico para ver a imagem e o link da carta.")
+    r["retorno_por_risco"] = r["ret"] / r["vol"].replace(0, float("nan"))
+    st.dataframe(r.nlargest(10, "retorno_por_risco")[["image_url", "sigla", "nome", "ret", "vol", "url"]],
+                 column_config={"image_url": st.column_config.ImageColumn("carta"),
+                                "url": st.column_config.LinkColumn("TCGplayer")}, hide_index=True)
 
 with t6:
     siglas = cols.set_index("group_id")["sigla"].to_dict()
@@ -140,3 +152,19 @@ with t6:
     st.write(f"Menor perda máxima entre as carteiras de cartas/selados: "
              f"{mm[mm.carteira.isin(['selado','cesta_raras','propria'])].sort_values('perda_maxima', ascending=False).iloc[0]['sigla']}")
     st.dataframe(mm.drop(columns=["group_id"]), hide_index=True)
+
+
+with t7:
+    st.subheader("Descer até a origem")
+    st.caption("Escolha um dia e parte do nome: cada linha do fato mostra o arquivo bruto de onde veio (chave_raw).")
+    termo = st.text_input("Nome do produto (parte do nome)")
+    dia = st.selectbox("Dia", datas, index=len(datas) - 1, key="dia_origem")
+    o = q("""select f.data, c.sigla, p.nome, f.acabamento, f.market_price, f.cotacao_venda, f.data_ptax,
+                    f.market_price_brl, f.chave_raw
+             from fato_preco_diario f join dim_produto p on p.product_id = f.product_id
+             join dim_colecao c on c.group_id = f.group_id
+             where f.data = ? and p.nome ilike ? order by f.market_price desc nulls last limit 50""",
+          dia, f"%{termo}%")
+    st.dataframe(o, hide_index=True, use_container_width=True)
+    if not o.empty:
+        st.code(f"s3://{C.S3_BUCKET}/{o.iloc[0]['chave_raw']}")

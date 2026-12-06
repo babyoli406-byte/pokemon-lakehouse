@@ -5,10 +5,26 @@ from botocore.exceptions import ClientError
 from . import config as C
 
 _client = None
+_override = {"client": None, "bucket": None}
+
+
+class ChaveJaExiste(Exception):
+    """O raw é imutável: gravar em uma chave existente é recusado."""
+
+
+def configure(client=None, bucket=None):
+    """Permite trocar cliente e bucket (usado nos testes de integração com MinIO)."""
+    _override["client"], _override["bucket"] = client, bucket
+
+
+def _bucket():
+    return _override["bucket"] or C.S3_BUCKET
 
 
 def s3():
     global _client
+    if _override["client"] is not None:
+        return _override["client"]
     if _client is None:
         _client = boto3.client(
             "s3", endpoint_url=C.S3_ENDPOINT, aws_access_key_id=C.S3_ACCESS_KEY,
@@ -19,35 +35,53 @@ def s3():
 
 def exists(key):
     try:
-        s3().head_object(Bucket=C.S3_BUCKET, Key=key)
+        s3().head_object(Bucket=_bucket(), Key=key)
         return True
     except ClientError:
         return False
 
 
 def put_bytes(key, data, content_type="application/octet-stream"):
-    s3().put_object(Bucket=C.S3_BUCKET, Key=key, Body=data, ContentType=content_type)
+    s3().put_object(Bucket=_bucket(), Key=key, Body=data, ContentType=content_type)
+
+
+def gravar_raw(key, obj):
+    """Grava a resposta original da fonte. Recusa (ChaveJaExiste) se a chave já existe."""
+    if exists(key):
+        raise ChaveJaExiste(key)
+    put_bytes(key, json.dumps(obj, ensure_ascii=False).encode(), "application/json")
 
 
 def write_once(key, obj):
-    """Bruto é imutável: só grava se a chave ainda não existe. Retorna True se gravou."""
-    if exists(key):
+    """Como gravar_raw, mas devolve False em vez de levantar erro quando a chave já existe."""
+    try:
+        gravar_raw(key, obj)
+        return True
+    except ChaveJaExiste:
         return False
-    put_bytes(key, json.dumps(obj, ensure_ascii=False).encode(), "application/json")
-    return True
 
 
 def get_json(key):
-    return json.loads(s3().get_object(Bucket=C.S3_BUCKET, Key=key)["Body"].read())
+    return json.loads(s3().get_object(Bucket=_bucket(), Key=key)["Body"].read())
 
 
 def list_keys(prefix):
-    for page in s3().get_paginator("list_objects_v2").paginate(Bucket=C.S3_BUCKET, Prefix=prefix):
+    for page in s3().get_paginator("list_objects_v2").paginate(Bucket=_bucket(), Prefix=prefix):
         for o in page.get("Contents", []):
             yield o["Key"]
 
 
 def list_prefixes(prefix):
-    for page in s3().get_paginator("list_objects_v2").paginate(Bucket=C.S3_BUCKET, Prefix=prefix, Delimiter="/"):
+    for page in s3().get_paginator("list_objects_v2").paginate(Bucket=_bucket(), Prefix=prefix, Delimiter="/"):
         for p in page.get("CommonPrefixes", []):
             yield p["Prefix"]
+
+
+def delete_prefix(prefix):
+    """Apaga objetos DERIVADOS (silver/gold). Nunca usar em raw/."""
+    assert not prefix.startswith("raw/"), "raw é imutável"
+    n = 0
+    for k in list(list_keys(prefix)):
+        s3().delete_object(Bucket=_bucket(), Key=k)
+        n += 1
+    return n

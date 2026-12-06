@@ -18,8 +18,11 @@ def contagens():
 def run():
     g = C.GROUP_ID
     for t in TABELAS:
-        n = lake.delete_prefix(f"silver/{t}/group_id={g}/")
-        print(f"silver/{t}: {n} objeto(s) apagado(s)")
+        try:
+            n = lake.delete_prefix(f"silver/{t}/group_id={g}/")
+            print(f"silver/{t}: {n} objeto(s) apagado(s)")
+        except Exception as e:  # a credencial da turma não permite apagar; a silver é sobrescrita
+            print(f"silver/{t}: sem permissão para apagar ({type(e).__name__}); será sobrescrita")
     for suf in ("", ".wal"):
         p = Path(str(C.DB_PATH) + suf)
         if p.exists():

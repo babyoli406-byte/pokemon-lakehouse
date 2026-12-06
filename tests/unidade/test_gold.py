@@ -14,7 +14,7 @@ def _con():
 def test_ptax_fim_de_semana_e_feriado_usam_dia_util_anterior():
     r = _con().execute("select data, data_ptax, cdi_dia from fato_cambio_diario order by data").fetchall()
     assert [str(x[1]) for x in r] == ["2026-10-09", "2026-10-09", "2026-10-09", "2026-10-09", "2026-10-13"]
-    assert [x[2] for x in r] == [0.05, 0, 0, 0, 0.05]  # sem juros em fim de semana e feriado
+    assert [float(x[2]) for x in r] == [0.05, 0.0, 0.0, 0.0, 0.05]  # sem juros em fim de semana e feriado
 
 
 def test_nunca_usa_ptax_posterior_ao_dia():
@@ -27,4 +27,4 @@ def test_fato_traz_chave_raw_e_nao_duplica():
     con.execute(f"create table silver_preco as select * from (values {linha}, {linha}) t(data, product_id, group_id, acabamento, market_price, low_price, mid_price, high_price, moeda, fonte, chave_raw)")
     con.execute(gold.SQL_FATO)
     r = con.execute("select count(*), any_value(chave_raw), any_value(market_price_brl) from fato_preco_diario").fetchone()
-    assert r[0] == 1 and r[1] == "raw/a" and abs(r[2] - 10.0 * 5.1) < 1e-9
+    assert r[0] == 1 and r[1] == "raw/a" and abs(float(r[2]) - 10.0 * 5.1) < 1e-9

@@ -18,7 +18,9 @@ cols = q("select * from dim_colecao order by data_lancamento")
 datas = q("select distinct data from fato_preco_diario order by 1")["data"].tolist()
 st.title("Cartas Pokémon como ativo de coleção")
 with st.sidebar:
-    nome = st.selectbox("Minha coleção", cols["nome"].tolist())
+    _ids = cols["group_id"].tolist()
+    nome = st.selectbox("Minha coleção", cols["nome"].tolist(),
+                        index=_ids.index(C.GROUP_ID) if C.GROUP_ID in _ids else 0)
     moeda = st.radio("Moeda", ["R$", "US$"])
 gid = int(cols.loc[cols["nome"] == nome, "group_id"].iloc[0])
 PX = "market_price_brl" if moeda == "R$" else "market_price"
@@ -94,7 +96,9 @@ with t4:
                 and f.{PX} is not null group by c.nome, p.product_id, p.raridade""", fim)
     d["raridade"] = d["raridade"].fillna("Sem raridade")
     part = d.groupby(["nome", "raridade"])["v"].sum().reset_index()
-    st.plotly_chart(px.bar(part, x="nome", y="v", color="raridade", barnorm="percent"), use_container_width=True)
+    fig4 = px.bar(part, x="nome", y="v", color="raridade")
+    fig4.update_layout(barnorm="percent")
+    st.plotly_chart(fig4, use_container_width=True)
     n80 = {n: int((g["v"].sort_values(ascending=False).cumsum() / g["v"].sum() < 0.8).sum() + 1)
            for n, g in d.groupby("nome")}
     st.dataframe(pd.Series(n80, name="cartas que somam 80% do valor"), use_container_width=True)

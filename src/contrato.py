@@ -17,7 +17,7 @@ def run():
     for tabela, schema in silver.SCHEMAS.items():
         caminho = f"s3://{C.S3_BUCKET}/silver/" + PADRAO[tabela].format(g=C.GROUP_ID) + ".parquet"
         real = {r[0]: r[1] for r in con.execute(
-            f"describe select * from read_parquet('{caminho}', union_by_name=true)").fetchall()}
+           f"describe select * from read_parquet('{caminho}', union_by_name=true, hive_partitioning=false)").fetchall()}
         esperado = {f.name: TIPO[str(f.type)] for f in schema}
         for col, tipo in esperado.items():
             if real.get(col) != tipo:

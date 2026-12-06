@@ -24,11 +24,18 @@ with st.sidebar:
     moeda = st.radio("Moeda", ["R$", "US$"])
 gid = int(cols.loc[cols["nome"] == nome, "group_id"].iloc[0])
 PX = "market_price_brl" if moeda == "R$" else "market_price"
-if len(datas) < 2:
-    st.warning("Só há um dia de coleta; as perguntas dependem de histórico.")
+datas_c = q("select distinct data from fato_preco_diario where group_id = ? order by 1", gid)["data"].tolist()
+if len(datas_c) < 2:
+    st.warning("A coleção escolhida tem só um dia de preço; as perguntas dependem de histórico.")
     st.stop()
-ini, fim = datas[0], datas[-1]
-st.caption(f"Período: {pd.Timestamp(ini):%d/%m/%Y} a {pd.Timestamp(fim):%d/%m/%Y} ({len(datas)} dias com preço)")
+_fmt = lambda d: f"{pd.Timestamp(d):%d/%m/%Y}"
+with st.sidebar:
+    ini = st.selectbox("Data inicial", datas_c, index=0, format_func=_fmt)
+    fim = st.selectbox("Data final", datas_c, index=len(datas_c) - 1, format_func=_fmt)
+if ini >= fim:
+    st.error("A data inicial precisa ser anterior à final.")
+    st.stop()
+st.caption(f"Período da coleção: {_fmt(ini)} a {_fmt(fim)} ({len(datas_c)} dias com preço; a turma tem {len(datas)})")
 
 
 def indice(df, chave):
@@ -109,7 +116,7 @@ with t5:
               join dim_produto p on p.product_id=f.product_id join dim_colecao c on c.group_id=f.group_id
               where p.tipo_produto='carta' and (p.raridade is null or p.raridade <> 'Code Card')
                 and f.{PX} is not null order by f.data""")
-    primeiro = d[d["data"] == d["data"].min()].set_index("item")["usd"]
+    primeiro = d.sort_values("data").groupby("item")["usd"].first()  # 1º preço de cada item
     d = d[d["item"].map(primeiro) > 5]
     d["ret_dia"] = d.groupby("item")["v"].pct_change()
     r = (d.groupby(["item", "sigla", "nome", "image_url", "url"])
@@ -162,7 +169,7 @@ with t7:
     st.subheader("Descer até a origem")
     st.caption("Escolha um dia e parte do nome: cada linha do fato mostra o arquivo bruto de onde veio (chave_raw).")
     termo = st.text_input("Nome do produto (parte do nome)")
-    dia = st.selectbox("Dia", datas, index=len(datas) - 1, key="dia_origem")
+    dia = st.selectbox("Dia", datas_c, index=len(datas_c) - 1, key="dia_origem", format_func=_fmt)
     o = q("""select f.data, c.sigla, p.nome, f.acabamento, f.market_price, f.cotacao_venda, f.data_ptax,
                     f.market_price_brl, f.chave_raw
              from fato_preco_diario f join dim_produto p on p.product_id = f.product_id

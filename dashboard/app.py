@@ -78,7 +78,7 @@ with t2:
     sel = indice(d[d["tipo_produto"] == "selado"], "item").assign(serie="Selados (média)")
     car = indice(d[(d["tipo_produto"] == "carta") & d["raridade"].isin(C.RARAS)], "item").assign(
         serie="Cartas Double Rare+ (soma)")
-    st.plotly_chart(px.line(pd.concat([sel, car]), x="data", y="indice", color="serie"), use_container_width=True)
+    st.plotly_chart(px.line(pd.concat([sel, car]), x="data", y="indice", color="serie"), width="stretch")
 
 with t3:
     d = q(f"""select f.data, f.group_id, c.nome, f.product_id, max(f.{PX}) v
@@ -93,7 +93,7 @@ with t3:
                                 "serie": "PTAX"}))
     fig = px.line(pd.concat(linhas), x="data", y="indice", color="serie")
     fig.for_each_trace(lambda t: t.update(line_width=5) if t.name == nome else None)
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     st.caption("Valor = um exemplar de cada carta (acabamento mais caro do dia).")
 
 with t4:
@@ -105,10 +105,10 @@ with t4:
     part = d.groupby(["nome", "raridade"])["v"].sum().reset_index()
     fig4 = px.bar(part, x="nome", y="v", color="raridade")
     fig4.update_layout(barnorm="percent")
-    st.plotly_chart(fig4, use_container_width=True)
+    st.plotly_chart(fig4, width="stretch")
     n80 = {n: int((g["v"].sort_values(ascending=False).cumsum() / g["v"].sum() < 0.8).sum() + 1)
            for n, g in d.groupby("nome")}
-    st.dataframe(pd.Series(n80, name="cartas que somam 80% do valor"), use_container_width=True)
+    st.dataframe(pd.Series(n80, name="cartas que somam 80% do valor"), width="stretch")
 
 with t5:
     d = q(f"""select f.data, c.sigla, p.nome, p.image_url, p.url, f.product_id || '|' || f.acabamento item,
@@ -123,7 +123,7 @@ with t5:
          .agg(ret=("v", lambda s: s.iloc[-1] / s.iloc[0] - 1), vol=("ret_dia", "std"))
          .reset_index().dropna().reset_index(drop=True))
     fig = px.scatter(r, x="vol", y="ret", hover_name="nome", hover_data=["sigla"])
-    ev = st.plotly_chart(fig, use_container_width=True, on_select="rerun", selection_mode="points", key="p5")
+    ev = st.plotly_chart(fig, width="stretch", on_select="rerun", selection_mode="points", key="p5")
     pts = ev.selection["points"] if ev and ev.selection else []
     if pts:
         row = r.iloc[pts[0]["point_index"]]
@@ -153,7 +153,7 @@ with t6:
     tx = st.radio("Taxa de venda", [f"{C.TAXA_VENDA:.0%}", "0%"], horizontal=True)
     t_sel = C.TAXA_VENDA if tx != "0%" else 0.0
     own = allc[(allc["group_id"] == gid) & (allc["taxa_venda"] == t_sel)]
-    st.plotly_chart(px.line(own, x="data", y="valor_brl", color="carteira"), use_container_width=True)
+    st.plotly_chart(px.line(own, x="data", y="valor_brl", color="carteira"), width="stretch")
     mm = m[m["taxa_venda"] == t_sel]
     st.dataframe(mm[mm["group_id"] == gid].drop(columns=["group_id", "taxa_venda"]), hide_index=True)
     st.subheader("Placar da turma")
@@ -176,6 +176,7 @@ with t7:
              join dim_colecao c on c.group_id = f.group_id
              where f.data = ? and p.nome ilike ? order by f.market_price desc nulls last limit 50""",
           dia, f"%{termo}%")
-    st.dataframe(o, hide_index=True, use_container_width=True)
+    st.dataframe(o, hide_index=True, width="stretch")
     if not o.empty:
         st.code(f"s3://{C.S3_BUCKET}/{o.iloc[0]['chave_raw']}")
+

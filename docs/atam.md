@@ -21,7 +21,7 @@ Avaliação do pipeline contra os requisitos de `specs/spec.md`. Campos com **[p
 
 **C-04** Fonte: dashboard. Estímulo: converte um preço de sábado. Artefato: `fato_cambio_diario`. Ambiente: fim de semana. Resposta: usa a PTAX da sexta. Medida: `data_ptax <= data` em 100% das linhas. Evidência: teste de unidade do câmbio [preencher: resultado do pytest].
 
-**C-05** Fonte: aluna. Estímulo: roda `reprocessar` duas vezes. Artefato: silver e gold. Ambiente: mesmo bruto. Resposta: mesmas contagens. Medida: contagem de linhas idêntica. Evidência: [preencher: log das duas execuções].
+**C-05** Fonte: aluna. Estímulo: roda `reprocessar` duas vezes. Artefato: silver e gold. Ambiente: mesmo bruto. Resposta: mesmo resultado. Medida: contagens e saídas idênticas. Evidência: `reprocessar_1.txt` e `reprocessar_2.txt` registram as mesmas contagens (silver: 262 produtos, 5 dias de PTAX, 9 de CDI, 0 em quarentena; gold: 77.148 linhas em `fato_preco_diario`, 38 em `fato_cambio_diario`, 3.304 produtos e 11 coleções) e `reprocessar_comparacao.txt` diz "FC: nenhuma diferença encontrada". Limite: a credencial da turma não tem permissão para apagar (AccessDenied), então os arquivos da silver são sobrescritos nas mesmas chaves, e não apagados; a gold é reconstruída a partir da silver.
 
 **C-06** Fonte: auditor. Estímulo: busca segredos no repositório e no histórico. Artefato: repositório. Ambiente: GitHub. Resposta: nenhum segredo encontrado. Medida: 0 ocorrências. Evidência: [preencher: saída das buscas da seção 12 do material].
 

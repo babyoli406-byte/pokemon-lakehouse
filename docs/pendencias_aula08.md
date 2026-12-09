@@ -1,14 +1,27 @@
 # Pendências (Aula 08)
 
-Lista honesta do que ainda não está atendido em relação ao material do professor. Atualizar a cada commit.
+Lista honesta do que está atendido e do que ainda não está em relação ao material do professor. Estado em 08/12/2026. Evidências em `docs/evidencias/`; ligação com os requisitos em `docs/rastreabilidade.md`.
 
-- Retry com espera crescente no coletor (T-10).
-- PTAX gravada no formato original do Banco Central (T-11); o arquivo de 04/12 permanece com envelope (ADR-003).
-- Gravador do raw que recusa sobrescrita, com teste de integração (T-12, T-19).
-- `chave_raw` no fato e aba "Origem" no dashboard (T-13, T-14).
-- Pergunta 5 com seleção de ponto, imagem e link (T-15).
-- Comando de reprocessamento sem duplicação (T-16) e conferência do contrato (T-17).
-- Testes de unidade (modelos, parsers) e de integração (Testcontainers, VCR) executados (T-18 a T-20).
-- Evidências em `docs/evidencias/` e ATAM com resultados reais (T-22).
-- Clone limpo seguindo o README, e buscas de segredo no repositório e no histórico.
-- Dashboard validado com pelo menos 2 dias de preço (a partir de 07/12).
+## Atendido (com evidência)
+- Retry com espera crescente no coletor (T-10), implementado em `src/collect.py`.
+- PTAX gravada no formato original do Banco Central (T-11); o arquivo de 04/12 permanece com envelope (ADR-003). `ls_raw.txt`.
+- Gravador do raw que não sobrescreve (T-12): Actions coleta-diaria #3 ("0 objeto(s) novo(s) gravado(s); o restante já existia").
+- `chave_raw` no fato e aba "Origem" no dashboard (T-13, T-14): `ORIGEM.png`.
+- Pergunta 5 com imagem e link na tabela (T-15): `RISCO_E_RETORNO.png`.
+- Comando de reprocessamento sem duplicação (T-16): `reprocessar_1.txt`, `reprocessar_2.txt` e `reprocessar_comparacao.txt`.
+- Conferência do contrato (T-17): `contrato.txt` (CONTRATO OK).
+- Testes de unidade e de VCR executados (T-18, T-20, T-21): `pytest.txt` (20 passaram) e CI verde.
+- Evidências, ATAM com resultados reais e rastreabilidade (T-22): `docs/evidencias/`, `docs/atam.md`, `docs/rastreabilidade.md`.
+- Buscas de segredo no repositório e no histórico: `segredos.txt`; o `.env` não aparece em nenhum commit.
+- Dashboard validado com 3 dias de preço (04 a 06/12/2026): capturas em `docs/evidencias/`.
+- Lacunas de coleta declaradas no README (RNF-01).
+
+## Ainda pendente
+- **Teste de integração com Testcontainers (T-19):** está escrito, mas os 2 testes foram pulados no `pytest.txt` porque o computador da aluna não tem Docker. Falta executar no Codespace e anexar a saída.
+- **Teste dedicado ao retry (T-10):** o retry está no código e as coletas do Actions foram verdes, mas não existe teste automatizado só para ele.
+- **Clone limpo seguindo o README (RNF-03):** ainda não executado.
+
+## Desvios e limites aceitos
+- **RF-14:** a credencial da turma não tem permissão de `DeleteObject`. O `reprocessar` sobrescreve os arquivos da silver nas mesmas chaves em vez de apagá-los (`reprocessar_1.txt` mostra o AccessDenied), e a gold é reconstruída a partir da silver. O resultado é idêntico nas duas execuções.
+- **Pergunta 5:** o clique em um ponto do gráfico não foi capturado em print; o gráfico e a tabela com imagem e link estão em `RISCO_E_RETORNO.png`.
+- **Série curta:** até 06/12 são 3 dias com preço (desde 04/12), o que deixa o efeito câmbio em 0% e os retornos das carteiras perto de zero (ATAM R-01).

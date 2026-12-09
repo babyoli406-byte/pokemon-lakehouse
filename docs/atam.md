@@ -13,7 +13,7 @@ Avaliação do pipeline contra os requisitos de `specs/spec.md`. Campos com **[p
 | Segurança | Segredos fora do Git | C-06 | Alta | Baixa |
 
 ## Cenários (fonte, estímulo, artefato, ambiente, resposta, medida)
-**C-01** Fonte: TCGCSV. Estímulo: responde 503 ou excede o tempo. Artefato: coletor. Ambiente: execução diária do Actions. Resposta: até 5 tentativas com espera crescente; se falhar, o dia vira lacuna declarada no README. Medida: dias coletados / dias do período. Evidência: [preencher: log do Actions e teste de retry].
+**C-01** Fonte: TCGCSV. Estímulo: responde 503 ou excede o tempo. Artefato: coletor. Ambiente: execução diária do Actions. Resposta: até 5 tentativas com espera crescente; se falhar, o dia vira lacuna declarada no README. Medida: dias coletados / dias do período. Evidência: Actions coleta-diaria #1 a #4, todas verdes; `ls_raw.txt` mostra os dias 04, 05 e 06/12/2026 no bruto (3 de 3). Retry em `src/collect.py` (T-10), com 3 testes em `tests/unidade/test_retry.py` aprovados em `pytest.txt` e no clone limpo (`CLONE_LIMPO.png`): repete com espera crescente, desiste depois das tentativas e não repete erro 404.
 
 **C-02** Fonte: o próprio coletor. Estímulo: tenta gravar de novo a chave de um dia. Artefato: gravador do raw. Ambiente: bucket com dia já gravado. Resposta: recusa e mantém o original. Medida: 0 objetos alterados. Evidência: [preencher: teste de integração].
 

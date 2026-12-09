@@ -30,3 +30,20 @@ Nenhuma até o momento. Registrar aqui qualquer dia sem coleta e o motivo.
 
 ## Limites do dado
 `market_price` é preço de vendas recentes nos EUA, sem condição, frete ou taxas; PTAX não é o câmbio real do cartão. Série curta: descreve o período, não prevê preço.
+## Lacunas de coleta e limites conhecidos
+
+**Coleta.** A coleta roda no GitHub Actions (`.github/workflows/coleta-diaria.yml`), agendada para 20h de Brasília (`cron: 0 23 * * *`), depois da atualização do TCGCSV. O GitHub pode atrasar execuções agendadas: as de 06/12 e 07/12/2026 rodaram por volta de 00h45 do dia seguinte. O arquivo bruto fica na partição do dia dos preços (`data=AAAA-MM-DD`), e não na do horário do job, então o atraso não cria lacuna.
+
+**Lacunas.** A série começa em 04/12/2026. Até 06/12/2026 não há dia sem dado: `docs/evidencias/ls_raw.txt` lista os dias 04, 05 e 06 de dezembro para preços, produtos, PTAX e CDI. Se algum dia faltar no bruto, ele será registrado na tabela abaixo e **não** será preenchido com dado inventado (RNF-01). Em falha da fonte (429, 5xx ou tempo esgotado), o coletor repete até 5 vezes com espera crescente.
+
+| Dia | Situação |
+|---|---|
+| 04/12/2026 | coletado |
+| 05/12/2026 | coletado |
+| 06/12/2026 | coletado |
+
+**Limites conhecidos.**
+- Série curta: poucos dias com preço. O efeito câmbio aparece como 0% porque 04 a 06/12 vai de sexta a domingo, sem nova PTAX, e os retornos das carteiras ficam perto de zero.
+- A credencial da turma não tem permissão de `DeleteObject`: o `reprocessar` sobrescreve os arquivos da silver nas mesmas chaves em vez de apagá-los, e o bruto não pode ser removido.
+- Os 2 testes de integração com Testcontainers (MinIO) ficam pulados onde não há Docker (`docs/evidencias/pytest.txt`); os testes de unidade e o de VCR rodam sem rede.
+- Evidências de execução e ligação com os requisitos: `docs/evidencias/` e `docs/rastreabilidade.md`.

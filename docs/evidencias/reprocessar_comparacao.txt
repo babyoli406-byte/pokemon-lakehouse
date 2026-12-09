@@ -1,0 +1,3 @@
+Comparando os arquivos DOCS\EVIDENCIAS\reprocessar_1.txt e DOCS\EVIDENCIAS\REPROCESSAR_2.TXT
+FC: nenhuma diferen‡a encontrada
+

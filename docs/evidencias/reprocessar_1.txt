@@ -1,0 +1,9 @@
+silver/colecao: sem permissão para apagar (AccessDenied); será sobrescrita
+silver/produto: sem permissão para apagar (AccessDenied); será sobrescrita
+silver/preco_diario: sem permissão para apagar (AccessDenied); será sobrescrita
+silver/cambio_diario: sem permissão para apagar (AccessDenied); será sobrescrita
+silver/cdi_diario: sem permissão para apagar (AccessDenied); será sobrescrita
+silver ok: 262 produtos, 5 dias de PTAX, 9 de CDI, 0 registro(s) em quarentena.
+77148 linhas em fato_preco_diario
+RESULTADO silver: {'produtos': 262, 'ptax': 5, 'cdi': 9, 'quarentena': 0}
+RESULTADO gold: {'fato_preco_diario': 77148, 'fato_cambio_diario': 38, 'dim_produto': 3304, 'dim_colecao': 11}

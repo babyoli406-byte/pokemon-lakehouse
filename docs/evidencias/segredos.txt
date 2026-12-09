@@ -1,0 +1,17 @@
+﻿Verificação em 07/12/2026: ocorrências de S3_SECRET_KEY e S3_ACCESS_KEY em arquivos de texto do projeto (exceto .env local, .venv e .git).
+.github\workflows\coleta-diaria.yml:17: S3_ACCESS_KEY: ${{ secrets.S3_ACCESS_KEY }}
+.github\workflows\coleta-diaria.yml:18: S3_SECRET_KEY: ${{ secrets.S3_SECRET_KEY }}
+src\config.py:12: S3_ACCESS_KEY = os.environ.get("S3_ACCESS_KEY", "")
+src\config.py:13: S3_SECRET_KEY = os.environ.get("S3_SECRET_KEY", "")
+src\gold.py:55: f"set s3_region='{C.S3_REGION}'; set s3_access_key_id='{C.S3_ACCESS_KEY}'; "
+src\gold.py:56: f"set s3_secret_access_key='{C.S3_SECRET_KEY}';")
+src\lake.py:30: "s3", endpoint_url=C.S3_ENDPOINT, aws_access_key_id=C.S3_ACCESS_KEY,
+src\lake.py:31: aws_secret_access_key=C.S3_SECRET_KEY, region_name=C.S3_REGION,
+.env.example:3: S3_ACCESS_KEY=turma-mackenzie
+.env.example:4: S3_SECRET_KEY=<senha da turma, na página do projeto>
+README.md:12: cp .env.example .env            # preencha S3_SECRET_KEY e GROUP_ID
+README.md:24: Coleta agendada: GitHub Actions (`.github/workflows/coleta-diaria.yml`) com secrets `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `GROUP_ID`, `RESPONSAVEL`.
+
+.gitignore:1:.env
+
+

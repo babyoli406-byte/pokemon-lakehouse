@@ -1,0 +1,6 @@
+colecao: 5 colunas conferidas
+produto: 8 colunas conferidas
+preco_diario: 11 colunas conferidas
+cambio_diario: 6 colunas conferidas
+cdi_diario: 3 colunas conferidas
+CONTRATO OK

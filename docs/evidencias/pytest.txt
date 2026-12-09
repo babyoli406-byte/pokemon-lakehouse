@@ -1,0 +1,42 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.17, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\JP\Downloads\pokemon-lakehouse\pokemon-lakehouse\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\JP\Downloads\pokemon-lakehouse\pokemon-lakehouse
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 22 items
+
+tests/integracao/test_gravador_raw.py::test_gravador_recusa_sobrescrita_e_preserva_o_original SKIPPED [  4%]
+tests/integracao/test_gravador_raw.py::test_coleta_duas_vezes_no_mesmo_dia_nao_altera_nada SKIPPED [  9%]
+tests/integracao/test_tcgcsv_vcr.py::test_last_updated_tem_data_iso PASSED [ 13%]
+tests/unidade/test_carteira.py::test_composicao_nao_muda_com_dias_posteriores PASSED [ 18%]
+tests/unidade/test_carteira.py::test_cdi_e_dolar_comecam_em_1000 PASSED  [ 22%]
+tests/unidade/test_carteira.py::test_taxa_de_venda_reduz_o_valor_das_carteiras_de_ativos PASSED [ 27%]
+tests/unidade/test_gold.py::test_ptax_fim_de_semana_e_feriado_usam_dia_util_anterior PASSED [ 31%]
+tests/unidade/test_gold.py::test_nunca_usa_ptax_posterior_ao_dia PASSED  [ 36%]
+tests/unidade/test_gold.py::test_fato_traz_chave_raw_e_nao_duplica PASSED [ 40%]
+tests/unidade/test_models.py::test_preco_nulo_continua_nulo_e_nao_vira_zero PASSED [ 45%]
+tests/unidade/test_models.py::test_preco_negativo_e_rejeitado PASSED     [ 50%]
+tests/unidade/test_models.py::test_cambio_so_aceita_boletim_de_fechamento PASSED [ 54%]
+tests/unidade/test_models.py::test_cambio_nao_aceita_cotacao_nao_positiva PASSED [ 59%]
+tests/unidade/test_models.py::test_produto_tipo_invalido_e_rejeitado PASSED [ 63%]
+tests/unidade/test_parsers.py::test_produtos_distingue_carta_e_selado PASSED [ 68%]
+tests/unidade/test_parsers.py::test_preco_ausente_fica_nulo_e_negativo_vai_para_quarentena PASSED [ 72%]
+tests/unidade/test_parsers.py::test_cambio_formato_original_do_banco_central PASSED [ 77%]
+tests/unidade/test_parsers.py::test_cambio_formato_com_envelope_de_04_12 PASSED [ 81%]
+tests/unidade/test_parsers.py::test_cdi_converte_data_brasileira PASSED  [ 86%]
+tests/unidade/test_retry.py::test_repete_com_espera_crescente PASSED     [ 90%]
+tests/unidade/test_retry.py::test_desiste_depois_das_tentativas PASSED   [ 95%]
+tests/unidade/test_retry.py::test_erro_404_nao_repete PASSED             [100%]
+
+============================== warnings summary ===============================
+tests\integracao\test_gravador_raw.py:7
+  C:\Users\JP\Downloads\pokemon-lakehouse\pokemon-lakehouse\tests\integracao\test_gravador_raw.py:7: DeprecationWarning: testcontainers.minio is deprecated, use testcontainers.community.minio instead
+    from testcontainers.minio import MinioContainer  # noqa: E402
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [1] tests\integracao\test_gravador_raw.py:34: Docker indisponível: Error while fetching server API version: (2, 'CreateFile', 'O sistema não pode encontrar o arquivo especificado.')
+SKIPPED [1] tests\integracao\test_gravador_raw.py:42: Docker indisponível: Error while fetching server API version: (2, 'CreateFile', 'O sistema não pode encontrar o arquivo especificado.')
+================== 20 passed, 2 skipped, 1 warning in 2.89s ===================

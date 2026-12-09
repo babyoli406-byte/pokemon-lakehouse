@@ -17,7 +17,7 @@ Estados: **Executado** = a aluna rodou e viu o resultado (05/12 a 08/12/2026); *
 | RF-11 Pergunta 5 | T-06, T-15 | aba 5 | `RISCO_E_RETORNO.png` (gráfico e tabela com imagem e link) | Executado (o clique no ponto não foi capturado em print) |
 | RF-12 Desafio da carteira | T-07 | `src/carteira.py` | `DESAFIOS.png`, `PLACAR.png`; `pytest.txt` (testes de carteira) | Executado (série de 3 dias: retornos próximos de zero) |
 | RF-13 Descer até a origem | T-13, T-14 | gold e aba Origem | `ORIGEM.png` (linha → `chave_raw`, `group_id=23381`); `pytest.txt` (chave_raw não duplica) | Executado |
-| RF-14 Reprocessamento | T-16 | `src/reprocessar.py` | `reprocessar_1.txt`, `reprocessar_2.txt`, `reprocessar_comparacao.txt` (nenhuma diferença) | Executado |
+| RF-14 Reprocessamento | T-16 | `src/reprocessar.py` | `reprocessar_1.txt`, `reprocessar_2.txt`, `reprocessar_comparacao.txt` (nenhuma diferença; mesmas contagens) | Executado (a silver é sobrescrita, e não apagada: a credencial não tem `DeleteObject`) |
 | RNF-01 Continuidade | T-10 | `src/collect.py` | retry no código; seção de lacunas no README (a escrever) | Pendente |
 | RNF-02 Segredos | T-00 | `.gitignore`, AGENTS.md | `segredos.txt`; `${{ secrets.* }}` em `coleta-diaria.yml`; sem commits do `.env` no histórico (github.com/babyoli406-byte/pokemon-lakehouse/commits/main/.env) | Executado |
 | RNF-03 Reprodutibilidade | T-22 | README | clone limpo + `pytest` | Pendente |

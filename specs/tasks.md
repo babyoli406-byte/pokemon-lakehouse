@@ -18,7 +18,7 @@ Evidências em `docs/evidencias/`; a ligação entre requisitos e evidências es
 | T-07 | Cinco carteiras e métricas | RF-12 | feito; `DESAFIOS.png` e `PLACAR.png` |
 | T-08 | Agendamento no GitHub Actions | RF-01 | feito; `cron` 20h de Brasília, com atrasos do GitHub (ATAM R-05) |
 | T-09 | Testes unitários iniciais (câmbio, carteira) | RF-06, RF-12 | feito; executados (`pytest.txt`) |
-| T-10 | Retry com espera crescente no coletor | RNF-01 | feito (commit fix(T-10,T-11), antes do spec); sem teste automatizado dedicado (pendência) |
+| T-10 | Retry com espera crescente no coletor | RNF-01 | feito (commit fix(T-10,T-11), antes do spec); `tests/unidade/test_retry.py` (3 testes) aprovados em `pytest.txt` |
 | T-11 | PTAX no formato original; silver lê os dois formatos | RF-03 | feito (mesmo commit); `ls_raw.txt` mostra os arquivos da PTAX no bruto |
 | T-12 | Gravador recusa sobrescrita | RF-02 | feito; Actions coleta-diaria #3 não regravou o dia existente |
 | T-13 | `chave_raw` no `fato_preco_diario` | RF-13 | feito; `ORIGEM.png` |
@@ -30,4 +30,4 @@ Evidências em `docs/evidencias/`; a ligação entre requisitos e evidências es
 | T-19 | Teste de integração com Testcontainers (MinIO) | RF-02 | escrito, não executado (2 testes pulados: sem Docker no computador da aluna); execução no Codespace pendente |
 | T-20 | Teste com VCR para o TCGCSV | RNF-05 | feito; passou em `pytest.txt` |
 | T-21 | CI rodando os testes de unidade | RNF-05 | feito; Actions `ci` verde |
-| T-22 | README, evidências, ATAM e rastreabilidade finais | RNF-03 | em andamento: evidências, ATAM e rastreabilidade feitos; faltam lacunas de coleta no README e teste de clone limpo |
+| T-22 | README, evidências, ATAM e rastreabilidade finais | RNF-03 | quase concluído: evidências, ATAM, rastreabilidade, lacunas no README e clone limpo (`CLONE_LIMPO.png`) feitos; falta a entrega do link |

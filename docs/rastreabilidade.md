@@ -20,7 +20,7 @@ Estados: **Executado** = a aluna rodou e viu o resultado (05/12 a 08/12/2026); *
 | RF-14 Reprocessamento | T-16 | `src/reprocessar.py` | `reprocessar_1.txt`, `reprocessar_2.txt`, `reprocessar_comparacao.txt` (nenhuma diferença; mesmas contagens) | Executado (a silver é sobrescrita, e não apagada: a credencial não tem `DeleteObject`) |
 | RNF-01 Continuidade | T-10 | `src/collect.py`, README | retry no código; seção "Lacunas de coleta e limites conhecidos" no README; `ls_raw.txt` (3 de 3 dias coletados) | Executado (sem teste automatizado dedicado ao retry) |
 | RNF-02 Segredos | T-00 | `.gitignore`, AGENTS.md | `segredos.txt`; `${{ secrets.* }}` em `coleta-diaria.yml`; sem commits do `.env` no histórico (github.com/babyoli406-byte/pokemon-lakehouse/commits/main/.env) | Executado |
-| RNF-03 Reprodutibilidade | T-22 | README | clone limpo + `pytest` | Pendente |
+| RNF-03 Reprodutibilidade | T-22 | README | `CLONE_LIMPO.png`: clone do GitHub em pasta nova, instalação das dependências e `pytest` (20 aprovados, 2 pulados) | Parcial: instalação e testes executados em clone limpo; a coleta até o dashboard exige o `.env` da turma e não foi refeita no clone |
 | RNF-04 Contrato | T-17 | `src/contrato.py` | `contrato.txt` | Executado |
 | RNF-05 Testabilidade | T-18 a T-21 | `tests/`, CI | `pytest.txt`: 20 passaram, 2 pulados; CI verde (Actions `ci`) | Parcial: unidade e VCR executados; Testcontainers escrito, não executado (sem Docker) |
 | RNF-06 Respeito à fonte | T-01 | `src/collect.py` | pausa de 0,15 s e User-Agent no código | Executado |

@@ -58,7 +58,7 @@ with t1:
            p1/p0-1 as efeito_carta, x1/x0-1 as efeito_cambio, (p1/p0-1)*(x1/x0-1) as efeito_cruzado,
            (p1*x1)/(p0*x0)-1 as variacao_brl
     from i join f using (product_id, acabamento) join dim_produto p using (product_id)
-    where p.raridade is null or p.raridade <> 'Code Card'""", gid, ini, gid, fim)
+    where p.tipo_produto = 'carta' and (p.raridade is null or p.raridade <> 'Code Card')""", gid, ini, gid, fim)
     cfg = {"image_url": st.column_config.ImageColumn("carta"), "url": st.column_config.LinkColumn("TCGplayer"),
            **{c: st.column_config.NumberColumn(format="percent") for c in
               ["efeito_carta", "efeito_cambio", "efeito_cruzado", "variacao_brl"]}}
@@ -179,4 +179,5 @@ with t7:
     st.dataframe(o, hide_index=True, width="stretch")
     if not o.empty:
         st.code(f"s3://{C.S3_BUCKET}/{o.iloc[0]['chave_raw']}")
+
 
